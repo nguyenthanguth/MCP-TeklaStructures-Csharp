@@ -1,0 +1,7 @@
+<!-- Copy this file to Tekla.props.user (same folder) and set your Tekla install path.
+     Tekla.props.user is gitignored, so your machine-specific path never reaches the repo. -->
+<Project>
+  <PropertyGroup>
+    <TeklaBinPath>C:\Program Files\Tekla Structures\2025.0\bin</TeklaBinPath>
+  </PropertyGroup>
+</Project>

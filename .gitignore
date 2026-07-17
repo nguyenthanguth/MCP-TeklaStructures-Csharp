@@ -7,6 +7,12 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/main/Dotnet.gitignore
 
+# Machine-specific Tekla install path (see MCPServerConsole/Tekla.props.user.example)
+Tekla.props.user
+
+# Claude Code local (per-machine) settings
+.claude/settings.local.json
+
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/

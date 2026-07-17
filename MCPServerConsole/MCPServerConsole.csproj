@@ -1,0 +1,67 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Machine-specific Tekla location (gitignored). Copy Tekla.props.user.example
+       to Tekla.props.user and set TeklaBinPath there if Tekla is not in the default
+       install folder. -->
+  <Import Project="Tekla.props.user" Condition="Exists('Tekla.props.user')" />
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- net481: required because Tekla Open API uses System.Runtime.Remoting (NET Framework only) -->
+    <TargetFramework>net481</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>MCPServerConsole</AssemblyName>
+    <RootNamespace>MCPServerConsole</RootNamespace>
+    <NoWarn>CA1416</NoWarn>
+    <!-- Tekla installation folder. Resolution order:
+         1. Tekla.props.user (imported above)
+         2. -p:TeklaBinPath=... on the command line
+         3. TEKLA_BIN_PATH environment variable
+         4. Tekla's standard install location -->
+    <TeklaBinPath Condition="'$(TeklaBinPath)' == '' And '$(TEKLA_BIN_PATH)' != ''">$(TEKLA_BIN_PATH)</TeklaBinPath>
+    <TeklaBinPath Condition="'$(TeklaBinPath)' == ''">C:\Program Files\Tekla Structures\2025.0\bin</TeklaBinPath>
+  </PropertyGroup>
+
+  <Target Name="CheckTeklaBinPath" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(TeklaBinPath)\Tekla.Structures.Model.dll')"
+           Text="Tekla Open API not found at '$(TeklaBinPath)'. Set TeklaBinPath in MCPServerConsole/Tekla.props.user (see Tekla.props.user.example), pass -p:TeklaBinPath=..., or set the TEKLA_BIN_PATH environment variable." />
+  </Target>
+
+  <!-- NuGet packages -->
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" Version="1.4.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <!-- Tekla Structures 2025.0 local DLL references -->
+  <!-- Private=true: copy DLLs to output so the exe can run standalone -->
+  <ItemGroup>
+    <Reference Include="Tekla.Structures">
+      <HintPath>$(TeklaBinPath)\Tekla.Structures.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Tekla.Structures.Model">
+      <HintPath>$(TeklaBinPath)\Tekla.Structures.Model.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Tekla.Structures.Geometry3d.Compatibility">
+      <HintPath>$(TeklaBinPath)\Tekla.Structures.Geometry3d.Compatibility.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Tekla.Structures.Drawing">
+      <HintPath>$(TeklaBinPath)\Tekla.Structures.Drawing.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Tekla.Structures.Datatype">
+      <HintPath>$(TeklaBinPath)\Tekla.Structures.Datatype.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Tekla.Structures.Catalogs">
+      <HintPath>$(TeklaBinPath)\Tekla.Structures.Catalogs.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>
